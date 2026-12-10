@@ -496,10 +496,21 @@ def _ui() -> None:
     st.caption("An on-call assistant. Every run is one executed trace in Sentry Agent Tracing.")
     if "session" not in st.session_state:
         st.session_state.session = f"conv-{uuid.uuid4().hex[:8]}"
+    api_key = st.text_input(
+        "Groq API key (optional, kept only in this browser session)",
+        type="password",
+        help="The app calls openai/gpt-oss-120b on Groq. Paste a key to run the agent live; "
+             "it is not stored or logged.",
+    )
+    if api_key:
+        os.environ["GROQ_API_KEY"] = api_key
     scenario = st.selectbox("Example question", list(SCENARIOS),
                             format_func=lambda key: SCENARIOS[key][:70] + "…")
     question = st.text_area("Question", value=SCENARIOS[scenario], height=130)
     if st.button("Run the agent", type="primary"):
+        if not os.getenv("GROQ_API_KEY"):
+            st.error("Add a Groq API key above to run the agent live.")
+            st.stop()
         with st.spinner("Running the agent…"):
             answer = run(question, conversation_id=st.session_state.session)
         st.markdown("### Answer")
