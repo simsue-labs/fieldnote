@@ -523,8 +523,19 @@ def _ui() -> None:
         st.caption(f"stop reason: {answer.stop_reason} · conversation {st.session_state.session}")
 
 
+def _running_in_streamlit() -> bool:
+    if st is None:
+        return False
+    try:
+        from streamlit.runtime import exists
+
+        return bool(exists())
+    except Exception:  # noqa: BLE001
+        return False
+
+
 if __name__ == "__main__":
-    if st is not None and os.getenv("STREAMLIT_RUNTIME"):
+    if _running_in_streamlit():
         _ui()
     else:
         _cli()
